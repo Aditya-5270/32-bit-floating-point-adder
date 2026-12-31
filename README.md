@@ -1,77 +1,184 @@
-32-bit-floating-point-adder
+# High-Performance Pipelined IEEE 754 Floating-Point Adder in Verilog
+
+## Overview
+
+This repository contains the Verilog implementation of a **high-performance, 4-stage pipelined, 32-bit single-precision floating-point adder** compliant with the IEEE 754 standard.
+
+The design supports both floating-point addition and subtraction and is optimized for FPGA implementation, targeting high clock frequencies and improved data throughput.
+
+The project was initially developed based on the architecture presented in the research paper:
+
+**"Design of High Performance IEEE-754 Single Precision (32 bit) Floating Point Adder Using Verilog" (IJERT, 2013).**
+
+The initial combinational implementation was subsequently redesigned into a 4-stage pipelined architecture to overcome long combinational path delays and improve overall performance. Additional improvements were made to special-case handling, subnormal number processing, and IEEE 754 rounding.
+
+This project demonstrates the application of computer arithmetic, digital design, pipelining, and Verilog-based hardware implementation.
+
+## Key Features
+
+- **IEEE 754 Compliance:** Supports 32-bit single-precision floating-point representation.
+- **4-Stage Pipelined Architecture:** Divides the arithmetic operation into four stages to improve operating frequency and throughput.
+- **Addition and Subtraction:** Supports both floating-point addition and subtraction.
+- **Special Case Handling:**
+  - Infinity (+Inf and -Inf)
+  - Not a Number (NaN)
+  - Positive and negative zero
+  - Subnormal numbers
+- **IEEE 754 Rounding:** Implements Round to Nearest, Ties to Even using Guard, Round, and Sticky (GRS) bits.
+- **Efficient Normalization:** Uses a Leading Zero Counter (LZC) and barrel shifters for efficient normalization and alignment.
+- **Synthesizable RTL:** Written in synthesizable Verilog.
+- **Verification:** Includes a testbench covering normal operations and special floating-point cases.
+
+## Architectural Evolution
+
+The final design is the result of an iterative development and optimization process.
+
+### Initial Version: Combinational Floating-Point Adder
+
+The initial implementation followed the architecture proposed in the reference research paper. It used a large combinational logic block to perform all floating-point arithmetic operations within a single cycle.
+
+**Advantages:**
+- Simple architectural structure.
+- Easy to understand and follow the original research paper.
+
+**Limitations:**
+- Long combinational critical path.
+- Limited maximum operating frequency.
+- Reduced performance for high-speed applications.
+
+### Final Version: 4-Stage Pipelined Floating-Point Adder
+
+To overcome the limitations of the combinational architecture, the design was restructured into four pipeline stages.
+
+Each stage performs a specific part of the floating-point addition or subtraction operation. This reduces the amount of combinational logic between pipeline registers and enables higher operating frequencies.
+
+The final implementation also incorporates improved handling of subnormal numbers, special floating-point values, and rounding operations.
+
+## Pipeline Architecture
+
+The final implementation (`fp_adder_pipelined.v`) consists of the following four stages:
+
+### Stage 1: Unpacking and Special Case Detection
+
+- Extracts the sign, exponent, and mantissa fields from both 32-bit floating-point inputs.
+- Identifies special values such as NaN, Infinity, Zero, and Subnormal numbers.
+- Detects special cases that determine the final output.
+- Prepares subnormal inputs for subsequent arithmetic operations.
+
+### Stage 2: Pre-alignment
+
+- Compares the exponents of both floating-point operands.
+- Identifies the operand with the larger exponent.
+- Right-shifts the mantissa of the operand with the smaller exponent.
+- Calculates Guard, Round, and Sticky (GRS) bits to support accurate rounding.
+
+### Stage 3: Addition and Subtraction
+
+- Performs mantissa addition or subtraction based on the effective operation.
+- Determines the correct sign of the resulting value.
+- Handles the arithmetic result for further normalization.
+
+### Stage 4: Normalization and Rounding
+
+- Uses a Leading Zero Counter (LZC) to determine the required normalization shift.
+- Normalizes the arithmetic result using shifting logic.
+- Adjusts the exponent based on normalization.
+- Performs IEEE 754 rounding using GRS bits.
+- Packs the final sign, exponent, and mantissa into a 32-bit floating-point result.
+
+## Repository Structure
+
+```text
+IEEE754-Floating-Point-Adder/
+│
+├── fp_adder_pipelined.v
+│   └── Main RTL implementation of the
+│       4-stage pipelined floating-point adder.
+│
+├── fp_adder_pipelined_tb.v
+│   └── Testbench for functional verification
+│       of the floating-point adder.
+│
+├── images/
+│   ├── architecture.png
+│   └── simulation_waveform.png
+│
+└── README.md
+```
+
+## Verification and Testing
+
+A dedicated Verilog testbench (`fp_adder_pipelined_tb.v`) is provided to verify the functionality of the pipelined floating-point adder.
+
+The testbench applies different floating-point input combinations and checks the corresponding output after accounting for the pipeline latency.
+
+**Test scenarios include:**
+
+- Floating-point addition.
+- Floating-point subtraction.
+- Positive and negative operands.
+- Zero and subnormal number operations.
+- Infinity handling.
+- NaN handling.
+- Rounding behavior.
+- Different exponent combinations.
+  
 ## Waveform
 ![Project Image](https://github.com/Aditya-5270/32-bit-floating-point-adder/blob/main/Screenshot%202025-09-23%20000659.png)
 
+## Tools and Technologies
 
+| Category | Tools / Technologies |
+|---|---|
+| Hardware Description Language | Verilog |
+| Simulation | Xilinx Vivado Simulator |
+| Design Standard | IEEE 754 |
+| Architecture | 4-Stage Pipeline |
+| Target Platform | FPGA |
 
-High-Performance Pipelined IEEE 754 Floating-Point Adder in Verilog
-Overview:
-This repository contains the Verilog source code for a high-performance, 4-stage pipelined, 32-bit single-precision floating-point adder.
-The design is compliant with the IEEE 754 standard and is optimized for implementation on FPGAs, targeting high clock frequencies and throughput.
-The project began as a Verilog implementation of the architecture described in the research paper, "Design Of High Performance IEEE-754 Single Precision (32 bit) Floating Point Adder Using Verilog" (IJERT, 2013). It was then evolved into a more robust, production-quality pipelined design to overcome the performance limitations of the original combinational model.
-This project is ideal for students, hardware engineers, and anyone interested in computer arithmetic, digital design, and FPGA implementation.
+## How to Run the Project
 
-Key Features:
-IEEE 754 Compliance: Supports 32-bit single-precision format.
-Pipelined Architecture: A 4-stage pipeline enables high clock speeds and increased throughput, making it suitable for high-performance applications.
-Full Add/Subtract Functionality: Supports both addition and subtraction operations.
+### Prerequisites
 
-Comprehensive Special Case Handling:
-Correctly processes operations involving Infinity (Inf) and Not a Number (NaN).
-Handles Zero and Subnormal number inputs.
-High-Accuracy Rounding: Implements the default IEEE 754 rounding mode: "Round to Nearest, Ties to Even" using Guard, Round, and Sticky bits.
-Synthesizable and Verifiable: The code is written in synthesizable Verilog and includes a complete testbench for verification.
-Efficient Logic: Utilizes a leading zero counter and barrel shifters for fast normalization and alignment, which are far more efficient than simple iterative shifters.
+Install any compatible Verilog simulator, such as:
 
-Architectural Evolution:
-The final design in this repository is the result of an iterative improvement process.
-Initial Version: Combinational Adder (based on the research paper)
-The first implementation was a direct Verilog translation of the architecture proposed in the source paper. It featured a single, large combinational logic block that performed all steps in one cycle.
+- Xilinx Vivado Simulator
+- ModelSim / QuestaSim
+- Verilator
+- EDA Playground
 
-Pros: Simple to understand, directly reflects the paper's logic.
+### Simulation Using Vivado
 
-Cons: Suffered from a very long combinational path delay. This severely limits the maximum clock frequency (low performance) and is not practical for modern, high-speed systems.
+1. Clone or download this repository.
+2. Open Xilinx Vivado.
+3. Create a new RTL project.
+4. Add `fp_adder_pipelined.v` as a design source.
+5. Add `fp_adder_pipelined_tb.v` as a simulation source.
+6. Run behavioral simulation.
+7. Observe the output and verify the simulation results in the waveform window.
 
-Final Version: 4-Stage Pipelined Adder 
-To address the performance bottleneck, the design was re-architected into a 4-stage pipeline.
-This breaks the long combinational path into four smaller, faster stages, allowing the system to be clocked at a much higher frequency.
-This version also fixed several bugs and added more robust compliance with the IEEE 754 standard, particularly in handling subnormal numbers and rounding.
+## Future Improvements
 
-Pipeline Stages Breakdown
-The final, corrected design (fp_adder_pipelined.v) is divided into the following four stages:
+- FPGA synthesis and resource utilization analysis.
+- Maximum operating frequency and critical path analysis.
+- Power and timing optimization.
+- Extended randomized verification.
+- Formal verification of IEEE 754 arithmetic corner cases.
 
-Stage 1: Unpack & Special Case Detection
-Unpack: The 32-bit inputs (numberA, numberB) are deconstructed into sign, exponent, and mantissa.
-Special Case Detection: The logic checks if either input is a special value (NaN, Infinity, Zero, or Subnormal). If a special case that determines the outcome is detected (e.g., any + NaN), the result is immediately flagged and forwarded down the pipeline.
-Subnormal Handling: Subnormal numbers are identified, and their mantissas and exponents are prepared for the next stage.
+## Reference
 
-Stage 2: Pre-alignment
-Exponent Comparison: The exponents of the two numbers are compared to determine which is larger.
-Mantissa Shifting: The mantissa of the number with the smaller exponent is right-shifted by the difference in exponents. This ensures both numbers are aligned for addition.
-Sticky Bit Calculation: The logic calculates the Guard, Round, and Sticky (GRS) bits, which are essential for accurate rounding in the final stage.
+**Research Paper:**
 
-Stage 3: Add / Subtract
-Arithmetic Core: The aligned mantissas are either added or subtracted based on the effective operation.
-Sign Calculation: The sign of the result is determined. For subtraction, this involves finding the true sign after the operation is complete.
+"Design of High Performance IEEE-754 Single Precision (32 bit) Floating Point Adder Using Verilog."
 
-Stage 4: Normalization & Rounding
-Leading Zero Counting: If the result of a subtraction is very small, a leading zero counter determines how many places the result must be shifted left to normalize it.
+International Journal of Engineering Research & Technology (IJERT), 2013.
 
-Normalization: The result is shifted left or right to fit the IEEE 754 normalized format (i.e., 1.xxxx...). The exponent is adjusted accordingly.
-Rounding: The final result is rounded accurately using the GRS bits calculated in Stage 2.
-Packing: The final sign, exponent, and mantissa are assembled back into a 32-bit floating-point number.
+## Author
 
-Files in This Repository
-fp_adder_pipelined.v
-The main Verilog source file for the final, corrected, 4-stage pipelined floating-point adder. It includes the leading_zero_counter module.
+**Aditya Samaj**
 
-fp_adder_pipelined_tb.v
-A comprehensive Verilog testbench designed to drive the pipelined adder. It applies inputs, waits for the 4-cycle pipeline latency, and verifies the output against expected results for a wide range of test cases.
+Electronics and Communication Engineering | VLSI Design and Verification
 
-How to Use
-Prerequisites: You need a Verilog simulator (e.g., ModelSim, Vivado Simulator, Verilator, or an online tool like EDA Playground).
+---
 
-Simulation:
-Add both fp_adder_pipelined.v and fp_adder_pipelined_tb.v to your simulation project.
-Set fp_adder_pipelined_tb as the top-level module.
-Run the simulation. The testbench will automatically apply a series of inputs and report whether each test PASSED or FAILED in the simulation console.
+*This project explores the design and optimization of IEEE 754 floating-point arithmetic hardware using Verilog and pipelined digital architecture.*
