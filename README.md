@@ -37,6 +37,10 @@ The final design is the result of an iterative development and optimization proc
 
 The initial implementation followed the architecture proposed in the reference research paper. It used a large combinational logic block to perform all floating-point arithmetic operations within a single cycle.
 
+## Architecture diagram
+![Project Image]([https://github.com/Aditya-5270/32-bit-floating-point-adder/blob/main/Pipelined%20IEEE%20754%20Adder%20Architecture.png)
+
+
 **Advantages:**
 - Simple architectural structure.
 - Easy to understand and follow the original research paper.
