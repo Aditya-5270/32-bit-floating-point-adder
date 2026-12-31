@@ -1,4 +1,5 @@
 32-bit-floating-point-adder
+## Waveform
 ![Project Image](https://github.com/Aditya-5270/32-bit-floating-point-adder/blob/main/Screenshot%202025-09-23%20000659.png)
 
 
